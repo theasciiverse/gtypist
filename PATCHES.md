@@ -51,5 +51,11 @@ upstream.
   PDCurses 3.9 (`asciiverse/win-pdcurses.sh`, pinned by its commit), which
   draws in the Windows console, with PDCurses and libiconv linked
   statically. NLS is off, as on the other platforms.
+- `src/utf8.c`, `src/infoview.c`, Windows only: `wint_t` and `wchar_t`
+  are 16 bits there, so `get_wch()` fills a `wint_t` that is then copied
+  to the `int`, and the info screen keeps its key in an `int`, the type
+  `get_widech()` writes (it wrote 4 bytes into a 2-byte `wchar_t`);
+  `MultiByteToWideChar()` gets 0, not `NULL`, for its size. (Upstream's
+  gcc only warned; clang refuses.)
 - Settings and personal bests are where upstream's Windows code keeps
   them: `gtypistrc` and `gtypist-bestlog` in `%APPDATA%`.

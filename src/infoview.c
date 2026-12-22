@@ -171,7 +171,11 @@ int do_beginner_infoview()
   int numUsableLines, numMsgLines, i, j;
   int width, height, xOffset, yOffset;
   int firstLine, lastLine, msgLen;
+#ifdef MINGW
+  int ch; /* Asciiverse: get_widech() fills an int; wchar_t is 16 bits here */
+#else
   wchar_t ch;
+#endif
 
   msg = strdup(constMsg);
   msgLen = strlen( msg );

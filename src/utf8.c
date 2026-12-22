@@ -48,7 +48,7 @@ wchar_t* widen(const char* text)
 #ifdef MINGW
   /* MultiByteToWideChar() (as opposed to mbstowcs) will convert to UTF-16,
      (2-byte wchar_t) which is all that minGW+PDCurses support */
-  int numChars = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, NULL);
+  int numChars = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
   wchar_t* wideText = malloc((numChars+1) * sizeof(wchar_t));
   int convresult = MultiByteToWideChar(CP_UTF8, 0, text,
 				       -1, wideText,
@@ -189,7 +189,7 @@ int utf8len(const char* UTF8Text)
   if (isUTF8Locale)
   {
 #ifdef MINGW
-    return MultiByteToWideChar(CP_UTF8, 0, UTF8Text, -1, NULL, NULL) - 1;
+    return MultiByteToWideChar(CP_UTF8, 0, UTF8Text, -1, NULL, 0) - 1;
 #else
     return mbstowcs(NULL, UTF8Text, 0);
 #endif
@@ -229,7 +229,14 @@ int get_widech(int* c)
 
   if (isUTF8Locale)
   {
+#ifdef MINGW
+    /* Asciiverse: wint_t is 16 bits here; get_wch() fills only those */
+    wint_t wch = 0;
+    int retcode = get_wch( &wch );
+    ch = wch;
+#else
     int retcode = get_wch( &ch );
+#endif
     if( retcode == ERR )
       return ERR;
     /*
