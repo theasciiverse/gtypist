@@ -17,6 +17,10 @@ upstream.
   falls back to the compiled-in directory as before. This lets an
   install that isn't in its configured prefix, like av's, open the main
   course, with or without options such as `-b`. (`src/gtypist.c`)
+- **Windows: lessons beside the program** (since 2.10.1-av.3). Upstream's
+  MinGW build reads lessons from a `lessons` folder under the current
+  folder; ours reads the `lessons` folder beside `gtypist.exe`, wherever
+  it is started from. Windows only. (`src/gtypist.c`)
 
 ## Packaging
 
@@ -36,3 +40,16 @@ upstream.
   `ncurses.h` only at the top of `/usr/include`, and on macOS the
   system's ncurses is used; on both, `asciiverse/build.sh` puts them
   under the `ncursesw` names configure looks for.
+
+## Windows (since 2.10.1-av.3)
+
+- `gtypist-<target>.zip` for Windows x64 and ARM64
+  (`x86_64-pc-windows-gnu`, `aarch64-pc-windows-gnu`): `gtypist.exe` at
+  the top, `lessons/` beside it, the manual in `doc/`. Built in MSYS2 with
+  clang by `asciiverse/build-windows.sh` the way upstream's
+  `configure-w32` builds it (`MINGW` defined, wide characters), against
+  PDCurses 3.9 (`asciiverse/win-pdcurses.sh`, pinned by its commit), which
+  draws in the Windows console, with PDCurses and libiconv linked
+  statically. NLS is off, as on the other platforms.
+- Settings and personal bests are where upstream's Windows code keeps
+  them: `gtypistrc` and `gtypist-bestlog` in `%APPDATA%`.

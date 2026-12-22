@@ -100,7 +100,25 @@ wchar_t *YN;
 wchar_t *RNE;
 
 #ifdef MINGW
-#define DATADIR "lessons"
+/* Asciiverse: the lessons folder beside gtypist.exe, wherever it was
+   started from (upstream: "lessons" under the current folder) */
+#include <windows.h>
+static const char *av_lessons_dir( void )
+{
+  static char dir[ MAX_PATH + 16 ];
+  if( !dir[ 0 ] )
+    {
+      char *slash;
+      DWORD n = GetModuleFileNameA( NULL, dir, MAX_PATH );
+      if( n == 0 || n >= MAX_PATH )
+        strcpy( dir, "." );
+      else if( ( slash = strrchr( dir, '\\' ) ) != NULL )
+        *slash = '\0';
+      strcat( dir, "/lessons" );
+    }
+  return dir;
+}
+#define DATADIR av_lessons_dir()
 #else
 #ifndef DATADIR
 #define DATADIR "."

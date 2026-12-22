@@ -13,3 +13,4 @@ stamp-h1
 src/gtypist
 po/POTFILES
 po/Makefile.in
+gtypist.exe
